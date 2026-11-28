@@ -19,19 +19,35 @@ export function factorRange({ maxA, maxB, difficulty }) {
     return { minA: minFactor(maxA, difficulty), maxA, minB: minFactor(maxB, difficulty), maxB }
 }
 
-function pickFactors(range, previous) {
+// Commutative key: 6 × 7 and 7 × 6 are the same operation.
+export function questionKey({ a, b }) {
+    return `${Math.min(a, b)}x${Math.max(a, b)}`
+}
+
+// Picks factors whose operation is not in `usedKeys` (oldest first). When every possible
+// operation was already used, the one used the longest time ago is repeated.
+function pickFactors(range, usedKeys) {
     const { minA, maxA, minB, maxB } = range
-    let a = randomInt(minA, maxA)
-    let b = randomInt(minB, maxB)
-    if (previous && (maxA - minA + 1) * (maxB - minB + 1) > 1) {
-        let guard = 0
-        while (a === previous.a && b === previous.b && guard < 20) {
-            a = randomInt(minA, maxA)
-            b = randomInt(minB, maxB)
-            guard++
+    const byKey = new Map()
+    for (let a = minA; a <= maxA; a++) {
+        for (let b = minB; b <= maxB; b++) {
+            const key = questionKey({ a, b })
+            if (!byKey.has(key)) byKey.set(key, [])
+            byKey.get(key).push({ a, b })
         }
     }
-    return { a, b }
+    const keys = [...byKey.keys()]
+    const used = new Set(usedKeys)
+    const fresh = keys.filter(key => !used.has(key))
+    let key
+    if (fresh.length) {
+        key = fresh[randomInt(0, fresh.length - 1)]
+    } else {
+        key = keys.reduce((oldest, candidate) =>
+            usedKeys.lastIndexOf(candidate) < usedKeys.lastIndexOf(oldest) ? candidate : oldest)
+    }
+    const variants = byKey.get(key)
+    return variants[randomInt(0, variants.length - 1)]
 }
 
 function buildDistractors(a, b, correct, count, { minA, maxA, minB, maxB }) {
@@ -63,9 +79,9 @@ function buildDistractors(a, b, correct, count, { minA, maxA, minB, maxB }) {
     return [...picked]
 }
 
-export function generateQuestion(settings, previous = null) {
+export function generateQuestion(settings, usedKeys = []) {
     const range = factorRange(settings)
-    const { a, b } = pickFactors(range, previous)
+    const { a, b } = pickFactors(range, usedKeys)
     const correct = a * b
     const distractors = buildDistractors(a, b, correct, settings.answerCount - 1, range)
     const answers = shuffleArray([correct, ...distractors])

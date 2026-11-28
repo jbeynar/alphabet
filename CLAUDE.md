@@ -54,7 +54,10 @@ src/
         NumberField.jsx        - Big numeric box: -/+ buttons, typed digits, arrow keys, min/max clamp
         ChoiceField.jsx        - Pill-option picker in the same card style (↑/↓ or click to change)
         Question.jsx           - "a × b =" with numbered answer cards (green correct / red wrong)
-      utils/questions.js       - generateQuestion(settings, previous): factors, distractors, shuffle;
+      utils/questions.js       - generateQuestion(settings, usedKeys): factors, distractors, shuffle;
+                                 questionKey(): commutative key (6×7 = 7×6); an operation used in the
+                                 current or the previous round (by any player) is not drawn again, and if
+                                 every operation was used the least recently used one is repeated;
                                  factorRange(): hard difficulty uses only factors >= ceil(40% of max)
     spelling/
       SpellingGame.jsx         - Spelling game (ortografia): single player, starts immediately, 10 turns per

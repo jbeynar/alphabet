@@ -6,7 +6,7 @@ import Question from './components/Question'
 import FaceFeedback from '../../components/FaceFeedback'
 import HistoryBar from '../../components/HistoryBar'
 import RoundSummary from '../../components/RoundSummary'
-import { generateQuestion } from './utils/questions'
+import { generateQuestion, questionKey } from './utils/questions'
 import { playGentleWrong } from '../../utils/sounds'
 import { speakWord } from '../../utils/browserSpeech'
 import './MultiplicationGame.css'
@@ -58,6 +58,8 @@ function MultiplicationGame({ onExit }) {
     const [muted, setMuted] = useState(readMuted)
     const lockedRef = useRef(false)
     const timerRef = useRef(null)
+    // Operation keys used in the previous and the current round (all players), oldest first.
+    const usedRef = useRef({ previous: [], current: [] })
 
     const roundSize = settings.players * ROUND_SIZE_PER_PLAYER
     const answeredTurns = chosenIndex !== null ? history.length - 1 : history.length
@@ -74,28 +76,33 @@ function MultiplicationGame({ onExit }) {
         setMuted(next)
     }
 
-    useEffect(() => {
-        if (phase === 'play' && !question) {
-            setQuestion(generateQuestion(settings))
-        }
-    }, [phase, question, settings])
+    // Draws a question whose operation (6 × 7 is the same as 7 × 6) was not used in this
+    // round or in the previous one, by either player, and remembers it.
+    const drawQuestion = useCallback(() => {
+        const used = usedRef.current
+        const next = generateQuestion(settings, [...used.previous, ...used.current])
+        used.current.push(questionKey(next))
+        return next
+    }, [settings])
 
     function startGame() {
         saveSettings(settings)
+        usedRef.current = { previous: [], current: [] }
         setHistory([])
         setChosenIndex(null)
-        setQuestion(null)
+        setQuestion(drawQuestion())
         lockedRef.current = false
         setPhase('play')
     }
 
     const continueRound = useCallback(() => {
+        usedRef.current = { previous: usedRef.current.current, current: [] }
         setHistory([])
         setChosenIndex(null)
-        setQuestion(prev => generateQuestion(settings, prev))
+        setQuestion(drawQuestion())
         lockedRef.current = false
         setPhase('play')
-    }, [settings])
+    }, [drawQuestion])
 
     const answer = useCallback(index => {
         if (lockedRef.current || !question) return
@@ -115,10 +122,10 @@ function MultiplicationGame({ onExit }) {
                 setPhase('summary')
                 return
             }
-            setQuestion(prev => generateQuestion(settings, prev))
+            setQuestion(drawQuestion())
             lockedRef.current = false
         }, muted ? NEXT_QUESTION_DELAY_MUTED : NEXT_QUESTION_DELAY)
-    }, [question, settings, history.length, roundSize, muted])
+    }, [question, drawQuestion, history.length, roundSize, muted])
 
     useEffect(() => {
         function handleKey(e) {
