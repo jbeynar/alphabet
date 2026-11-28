@@ -74,8 +74,8 @@ src/
                                  checkGaps (per gap), pickWord (random, not the previous word)
       data/words.json          - ~1000 lowercase Polish words with ó/u, ż/rz, h/ch spots
     english/
-      EnglishGame.jsx          - English game: shows a random picture from src/data (pictureWords, never the
-                                 previous one), the English word and its Polish translation, speaks the English
+      EnglishGame.jsx          - English game: shows a picture from src/data (pictureWords, chosen by
+                                 utils/memory.js, never the previous one), the English word and its Polish translation, speaks the English
                                  word (en-GB) on each change; Space/Enter/→/click shows the next picture
                                  (a held key advances only once, key auto-repeat is ignored) and picks a new
                                  random background color (COLORS, never the previous one);
@@ -86,6 +86,10 @@ src/
                                  the browser tab is hidden and restarts when it is visible again); Pause/Play
                                  button or P toggles it (localStorage english.autoplay, on by default);
                                  Repeat re-speaks; mute (localStorage english.muted) skips speech; Escape exits
+      utils/memory.js          - Display counts in one localStorage object english.memory { <pl word>: count }:
+                                 loadMemory (keys created once in random order at 0, synced with the data),
+                                 pickKey (first key with the smallest count), recordShown (+1 for a newly
+                                 drawn word; Back and replaying history do not count)
       EnglishGame.css          - Background color from --english-color with a gradient overlay (animated
                                  transition), white picture card, autoplay progress bar, Back/Repeat/Pause/Next buttons
 index.html                     - Entry HTML (global reset + .app-background)

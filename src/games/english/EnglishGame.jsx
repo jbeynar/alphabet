@@ -4,6 +4,7 @@ import MuteButton from '../../components/MuteButton'
 import SpeakerIcon from '../../components/SpeakerIcon'
 import { pictureWords } from '../../data/words'
 import { speakWord } from '../../utils/browserSpeech'
+import { loadMemory, pickKey, recordShown } from './utils/memory'
 import './EnglishGame.css'
 
 const MUTED_STORAGE_KEY = 'english.muted'
@@ -36,10 +37,9 @@ function PlayPauseIcon({ playing }) {
     )
 }
 
-function pickWord(previous) {
-    const pool = pictureWords.filter(word => word.pl !== previous?.pl)
-    return pool[Math.floor(Math.random() * pool.length)] ?? null
-}
+// Words are identified by their Polish form: it is unique, the English one is not.
+const WORD_KEYS = pictureWords.map(word => word.pl)
+const WORDS_BY_KEY = new Map(pictureWords.map(word => [word.pl, word]))
 
 function pickColor(previous) {
     const pool = COLORS.filter(color => color !== previous)
@@ -48,10 +48,16 @@ function pickColor(previous) {
 
 function EnglishGame({ onExit }) {
     // Shown pictures so far; `index` points at the current one (Back moves it left).
-    const [history, setHistory] = useState(() => ({
-        items: [{ word: pickWord(null), color: pickColor(null) }],
-        index: 0,
-    }))
+    // Display counts per word (localStorage); kept in a ref because it never affects rendering.
+    const memoryRef = useRef(null)
+    const [history, setHistory] = useState(() => {
+        const memory = loadMemory(WORD_KEYS)
+        memoryRef.current = memory
+        const word = WORDS_BY_KEY.get(pickKey(memory)) ?? null
+        return { items: [{ word, color: pickColor(null) }], index: 0 }
+    })
+    const historyRef = useRef(history)
+    historyRef.current = history
     const { word, color } = history.items[history.index]
     const canGoBack = history.index > 0
     const [muted, setMuted] = useState(readMuted)
@@ -71,13 +77,31 @@ function EnglishGame({ onExit }) {
         return () => clearTimeout(timer)
     }, [word, muted])
 
+    // Count the first picture once (the ref guards against StrictMode's double mount).
+    const firstCountedRef = useRef(false)
+    useEffect(() => {
+        if (firstCountedRef.current) return
+        firstCountedRef.current = true
+        const first = historyRef.current.items[0].word
+        if (first) memoryRef.current = recordShown(memoryRef.current, first.pl)
+    }, [])
+
+    // Counting happens here, not in a state updater: updaters must stay pure.
     const next = useCallback(() => {
-        setHistory(({ items, index }) => {
-            if (index < items.length - 1) return { items, index: index + 1 }
+        const { items, index } = historyRef.current
+        let updated
+        if (index < items.length - 1) {
+            updated = { items, index: index + 1 }
+        } else {
             const current = items[index]
-            const item = { word: pickWord(current.word), color: pickColor(current.color) }
-            return { items: [...items, item], index: index + 1 }
-        })
+            const key = pickKey(memoryRef.current, current.word?.pl)
+            if (key === undefined) return
+            memoryRef.current = recordShown(memoryRef.current, key)
+            const item = { word: WORDS_BY_KEY.get(key), color: pickColor(current.color) }
+            updated = { items: [...items, item], index: index + 1 }
+        }
+        historyRef.current = updated
+        setHistory(updated)
     }, [])
 
     const back = useCallback(() => {
