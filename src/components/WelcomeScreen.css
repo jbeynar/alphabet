@@ -1,10 +1,39 @@
+/* Registered as colors so the gradient stops can be interpolated by the animation. */
+@property --welcome-from {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: #667eea;
+}
+
+@property --welcome-to {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: #764ba2;
+}
+
 .welcome-container {
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, var(--welcome-from) 0%, var(--welcome-to) 100%);
+    animation: welcome-gradient 15s linear infinite;
     font-family: system-ui, sans-serif;
+}
+
+/* 5 gradients, 3 s per step; the last step returns to the first one. */
+@keyframes welcome-gradient {
+    0%, 100% { --welcome-from: #667eea; --welcome-to: #764ba2; }
+    20% { --welcome-from: #2f80ed; --welcome-to: #56ccf2; }
+    40% { --welcome-from: #11998e; --welcome-to: #38c172; }
+    60% { --welcome-from: #f2994a; --welcome-to: #eb5757; }
+    80% { --welcome-from: #ec4899; --welcome-to: #8b5cf6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .welcome-container {
+        animation: none;
+    }
 }
 
 .welcome-content {
@@ -13,8 +42,10 @@
 }
 
 .welcome-title {
-    font-size: 4rem;
+    font-family: ui-rounded, 'Arial Rounded MT Bold', 'Chalkboard SE', 'Comic Sans MS', system-ui, sans-serif;
+    font-size: 3.25rem;
     font-weight: 700;
+    letter-spacing: 0.02em;
     margin: 0 0 3rem 0;
     text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 }

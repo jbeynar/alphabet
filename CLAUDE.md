@@ -19,7 +19,9 @@ src/
   main.jsx                     - React root mount
   App.jsx                      - Game router: WelcomeScreen (game picker) -> selected game
   components/                  - Shared across games (each component imports its own .css)
-    WelcomeScreen.jsx          - Game picker (GAMES list: alphabet, multiplication, spelling, english)
+    WelcomeScreen.jsx          - Game picker (GAMES list: alphabet, multiplication, spelling, english);
+                                 background gradient morphs into the next one every 3 s (CSS @property colors
+                                 + keyframes in WelcomeScreen.css, off with prefers-reduced-motion)
     BackButton.jsx             - Corner button returning to the game picker (same as Escape)
     MuteButton.jsx             - Corner button toggling speech/sounds (state owned by the game)
     SpeakerIcon.jsx            - Minimal line SVG speaker (muted variant with a cross), used by MuteButton and Repeat buttons
