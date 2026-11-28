@@ -49,7 +49,11 @@ src/
       MultiplicationGame.jsx   - Multiplication game: settings -> play -> summary phases, keys a..h answer,
                                  Enter continues after a round (10 turns per player), Escape exits;
                                  mute (localStorage) skips speech/sounds and shortens the next-question delay;
-                                 Start saves settings to localStorage and they become the defaults next time
+                                 Start saves settings to localStorage and they become the defaults next time;
+                                 every new turn (question) picks a new random background gradient (BACKGROUNDS,
+                                 never the previous one; blue at start), player 2's turn is always orange;
+                                 gradient stops are @property colors (--multiplication-from/mid/to) with an
+                                 animated transition, off with prefers-reduced-motion
       components/
         SettingsScreen.jsx     - ChoiceField players (1/2), NumberFields (max first factor, max second factor,
                                  answer count 2–8), ChoiceField difficulty (easy/hard) + Start
@@ -69,8 +73,10 @@ src/
                                  choice submits automatically (no check button), wrong gaps turn red and the
                                  correct word is shown; the word is spoken at turn start and after a correct answer; mute
                                  (localStorage spelling.muted) skips speech/sounds and shortens the delay;
-                                 Escape closes an open gap menu, otherwise exits
-      SpellingGame.css         - Green gradient background, big word layout, repeat button
+                                 Escape closes an open gap menu, otherwise exits; every new word picks a new
+                                 random background gradient (BACKGROUNDS, never the previous one)
+      SpellingGame.css         - Gradient background from --spelling-from/mid/to (@property colors, animated
+                                 transition, off with prefers-reduced-motion), big word layout, repeat button
       components/
         SpellingWord.jsx       - Renders the word's text segments and a GapDropdown per gap (stateless)
         GapDropdown.jsx        - Custom inline dropdown (no <select>): "?" placeholder, 2 pill options,

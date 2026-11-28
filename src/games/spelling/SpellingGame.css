@@ -1,10 +1,36 @@
+/* Registered as colors so the gradient stops can be animated when the word changes. */
+@property --spelling-from {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: #2d6a4f;
+}
+
+@property --spelling-mid {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: #52b788;
+}
+
+@property --spelling-to {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: #b7e4c7;
+}
+
 .spelling-container {
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    background: linear-gradient(135deg, #2d6a4f 0%, #52b788 60%, #b7e4c7 100%);
+    background: linear-gradient(135deg, var(--spelling-from) 0%, var(--spelling-mid) 60%, var(--spelling-to) 100%);
+    transition: --spelling-from 0.8s ease, --spelling-mid 0.8s ease, --spelling-to 0.8s ease;
     font-family: system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spelling-container {
+        transition: none;
+    }
 }
 
 .spelling-content {

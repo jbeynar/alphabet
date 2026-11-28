@@ -1,14 +1,36 @@
+/* Registered as colors so the gradient stops can be animated when the background changes. */
+@property --multiplication-from {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: #1e3c72;
+}
+
+@property --multiplication-mid {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: #4facfe;
+}
+
+@property --multiplication-to {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: #a1e3ff;
+}
+
 .multiplication-container {
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    background: linear-gradient(135deg, #1e3c72 0%, #4facfe 60%, #a1e3ff 100%);
+    background: linear-gradient(135deg, var(--multiplication-from) 0%, var(--multiplication-mid) 60%, var(--multiplication-to) 100%);
+    transition: --multiplication-from 0.8s ease, --multiplication-mid 0.8s ease, --multiplication-to 0.8s ease;
     font-family: system-ui, sans-serif;
 }
 
-.multiplication-container-player2 {
-    background: linear-gradient(135deg, #b23a00 0%, #ff8c1a 60%, #ffd08a 100%);
+@media (prefers-reduced-motion: reduce) {
+    .multiplication-container {
+        transition: none;
+    }
 }
 
 .multiplication-content {

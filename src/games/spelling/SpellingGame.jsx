@@ -17,6 +17,21 @@ const NEXT_WORD_DELAY = 3000
 const NEXT_WORD_DELAY_MUTED = 1200
 const MUTED_STORAGE_KEY = 'spelling.muted'
 const PLAYABLE = words.filter(word => countGaps(splitWord(word)) > 0)
+// Background gradients (dark -> mid -> light); a new one is picked for every word.
+const BACKGROUNDS = [
+    ['#2d6a4f', '#52b788', '#b7e4c7'],
+    ['#1e4e8c', '#4a90d9', '#b3d4f5'],
+    ['#5a2d82', '#9b6fd0', '#d9c2f0'],
+    ['#0f5e63', '#3bb0a8', '#b5e8e0'],
+    ['#a8480f', '#e8893a', '#f8d3a8'],
+    ['#8c1f55', '#d95c95', '#f5c0d8'],
+    ['#323a8c', '#6c78d8', '#c5caf2'],
+]
+
+function pickBackground(previous) {
+    const pool = BACKGROUNDS.filter(background => background !== previous)
+    return pool[Math.floor(Math.random() * pool.length)]
+}
 
 function readMuted() {
     try {
@@ -41,6 +56,7 @@ function SpellingGame({ onExit }) {
     const [result, setResult] = useState(null)
     const [history, setHistory] = useState([])
     const [muted, setMuted] = useState(readMuted)
+    const [background, setBackground] = useState(() => pickBackground(null))
     const lockedRef = useRef(false)
     const timerRef = useRef(null)
     const prevWordRef = useRef(null)
@@ -58,6 +74,7 @@ function SpellingGame({ onExit }) {
         if (phase !== 'play' || turn) return
         const next = makeTurn(prevWordRef.current)
         if (!next) return
+        if (prevWordRef.current) setBackground(pickBackground)
         prevWordRef.current = next.word
         setTurn(next)
         setChoices(Array(next.gaps.length).fill(null))
@@ -170,7 +187,10 @@ function SpellingGame({ onExit }) {
     }, [phase, turn, answered, openGap, choices, gapCount, choose, continueRound, onExit])
 
     return (
-        <div className="spelling-container">
+        <div
+            className="spelling-container"
+            style={{ '--spelling-from': background[0], '--spelling-mid': background[1], '--spelling-to': background[2] }}
+        >
             <BackButton onClick={onExit} />
             <MuteButton muted={muted} onToggle={toggleMuted} />
             <div className="spelling-content spelling-play">

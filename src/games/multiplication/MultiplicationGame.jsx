@@ -48,6 +48,21 @@ function saveSettings(settings) {
     } catch {}
 }
 const ROUND_SIZE_PER_PLAYER = 10
+// Background gradients (dark -> mid -> light); the first one is the starting background and a
+// new one is picked for every turn. None is orange, which marks player 2's turn.
+const BACKGROUNDS = [
+    ['#1e3c72', '#4facfe', '#a1e3ff'],
+    ['#2d6a4f', '#52b788', '#b7e4c7'],
+    ['#5a2d82', '#9b6fd0', '#d9c2f0'],
+    ['#0f5e63', '#3bb0a8', '#b5e8e0'],
+    ['#8c1f55', '#d95c95', '#f5c0d8'],
+]
+const PLAYER2_BACKGROUND = ['#b23a00', '#ff8c1a', '#ffd08a']
+
+function pickBackground(previous) {
+    const pool = BACKGROUNDS.filter(background => background !== previous)
+    return pool[Math.floor(Math.random() * pool.length)]
+}
 
 function MultiplicationGame({ onExit }) {
     const [phase, setPhase] = useState('settings')
@@ -56,6 +71,7 @@ function MultiplicationGame({ onExit }) {
     const [chosenIndex, setChosenIndex] = useState(null)
     const [history, setHistory] = useState([])
     const [muted, setMuted] = useState(readMuted)
+    const [turnBackground, setTurnBackground] = useState(BACKGROUNDS[0])
     const lockedRef = useRef(false)
     const timerRef = useRef(null)
     // Operation keys used in the previous and the current round (all players), oldest first.
@@ -97,6 +113,7 @@ function MultiplicationGame({ onExit }) {
 
     const continueRound = useCallback(() => {
         usedRef.current = { previous: usedRef.current.current, current: [] }
+        setTurnBackground(pickBackground)
         setHistory([])
         setChosenIndex(null)
         setQuestion(drawQuestion())
@@ -122,6 +139,7 @@ function MultiplicationGame({ onExit }) {
                 setPhase('summary')
                 return
             }
+            setTurnBackground(pickBackground)
             setQuestion(drawQuestion())
             lockedRef.current = false
         }, muted ? NEXT_QUESTION_DELAY_MUTED : NEXT_QUESTION_DELAY)
@@ -151,8 +169,18 @@ function MultiplicationGame({ onExit }) {
         return () => window.removeEventListener('keydown', handleKey)
     }, [phase, settings.answerCount, answer, continueRound, onExit])
 
+    const player2Turn = phase === 'play' && settings.players > 1 && currentPlayer === 1
+    const background = player2Turn ? PLAYER2_BACKGROUND : turnBackground
+
     return (
-        <div className={`multiplication-container ${phase === 'play' && settings.players > 1 && currentPlayer === 1 ? 'multiplication-container-player2' : ''}`}>
+        <div
+            className="multiplication-container"
+            style={{
+                '--multiplication-from': background[0],
+                '--multiplication-mid': background[1],
+                '--multiplication-to': background[2],
+            }}
+        >
             <BackButton onClick={onExit} />
             <MuteButton muted={muted} onToggle={toggleMuted} />
             {phase === 'settings' ? (
